@@ -11,6 +11,12 @@
   // Kontext fürs Ereignisprotokoll: Frage (idnumber) und Moodle-Versuch/Slot (STACK-quid „q<usage>:<slot>_…“)
   evlog("moodle", { q: qs.get("q") || null, ctx: qs.get("ctx") || null, hint });
   let last = null, ce = null;
+  // Präfix mit Platzhalter (z. B. „A\cup B=\placeholder{}“): Kursor nach dem Laden in den Platzhalter setzen.
+  // DOMContentLoaded.js setzt ihn beim Laden ans Ende (auch 50 ms nach „load“), daher danach.
+  if (mf && hint.includes("\\placeholder")) {
+    const intoPh = () => { try { if (String(mf.value || "").includes("placeholder")) { mf.focus(); mf.executeCommand("moveToMathfieldStart"); mf.executeCommand("moveToNextPlaceholder"); } } catch (_) {} };
+    addEventListener("load", () => { setTimeout(intoPh, 150); setTimeout(intoPh, 600); });
+  }
   function toMaxima(latex) {
     let t = latex.trim();
     if (hint && t.includes("=")) t = t.slice(t.indexOf("=") + 1);  // Präfix „f'(x)=“ abschneiden
