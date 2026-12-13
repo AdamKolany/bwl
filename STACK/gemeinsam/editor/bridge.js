@@ -54,6 +54,8 @@
   }
   addEventListener("message", (e) => {
     let d; try { d = JSON.parse(e.data); } catch (_) { return; }
+    // Frage-Skript meldet, was es tatsächlich an STACK gibt (z. B. eine Menge, die mj2max nicht kennt) – das zeigt die Statuszeile
+    if (d && d.type === "bwl-status" && typeof d.text === "string") { const st = document.getElementById("stackStatus"); if (st) st.textContent = d.text; return; }
     if (d && d.type === "bwl-restore" && typeof d.maxima === "string") {
       const tryIt = (n) => { if (!restore(d.maxima) && n > 0) setTimeout(() => tryIt(n - 1), 300); };
       tryIt(20);
